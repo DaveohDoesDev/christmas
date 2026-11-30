@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,800&family=Caveat:wght@500;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pine: #0f2e24;
+    --pine-deep: #091d17;
+    --kraft: #d8b98c;
+    --kraft-dark: #b8935f;
+    --ink: #2b1d12;
+    --berry: #b3202f;
+    --gold: #e8b64c;
+    --snow: #f6f3ec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 50% -10%, #1b4a3a 0%, var(--pine) 45%, var(--pine-deep) 100%) fixed;
+    color: var(--snow);
+    font: 16px/1.5 Figtree, system-ui, sans-serif;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+  /* string of lights */
+  .lights { position: relative; height: 56px; overflow: hidden; z-index: 1; }
+  .lights svg { position: absolute; top: 0; left: 0; width: 100%; height: 56px; }
+  .bulb { animation: twinkle 3.2s ease-in-out infinite; }
+  @keyframes twinkle { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+  header { position: relative; z-index: 1; text-align: center; padding: 8px 16px 28px; }
+  h1 {
+    font-family: Fraunces, Georgia, serif; font-weight: 800; font-optical-sizing: auto;
+    font-size: clamp(2.6rem, 8vw, 5rem); line-height: 1; margin: 0; letter-spacing: -.02em;
+    color: var(--snow); text-shadow: 0 2px 0 var(--berry), 0 6px 24px rgba(0,0,0,.4);
+  }
+  .countdown { font-family: Caveat, cursive; font-size: 1.7rem; color: var(--gold); margin-top: 6px; }
+  .tally { margin: 18px auto 0; max-width: 520px; }
+  .bar { height: 10px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; display: flex; }
+  .bar span { display: block; height: 100%; transition: width .4s; }
+  .bar .b { background: var(--gold); }
+  .bar .w { background: var(--berry); }
+  .tally p { margin: 8px 0 0; font-size: .95rem; opacity: .85; }
+
+  .filters { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  .filters button {
+    font: inherit; font-size: .9rem; color: var(--snow); background: transparent;
+    border: 1px solid rgba(246,243,236,.35); border-radius: 99px; padding: 5px 14px; cursor: pointer;
+  }
+  .filters button[aria-pressed="true"] { background: var(--snow); color: var(--pine); border-color: var(--snow); }
+
+  /* stocking stuffers: red felt band with a white cuff */
+  .stocking {
+    position: relative; z-index: 1; max-width: 1232px; margin: 8px auto 36px;
+    background: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0/6px 6px, linear-gradient(180deg, #a51c2a, #861521);
+    border-radius: 0 0 22px 22px; box-shadow: 0 10px 24px rgba(0,0,0,.35);
+    color: var(--snow); padding: 0 24px 20px;
+  }
+  .stocking-wrap { padding: 0 24px; }
+  .cuff {
+    margin: 0 -24px 14px; padding: 14px 24px 12px; border-radius: 22px;
+    background: radial-gradient(circle at 20% 30%, #fff 0 2px, transparent 3px) 0 0/14px 12px, var(--snow);
+    color: var(--berry); display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .cuff h2 { font-family: Caveat, cursive; font-weight: 700; font-size: 2.3rem; line-height: 1; margin: 0; }
+  .cuff p { margin: 0; font-size: .9rem; color: var(--pine); opacity: .8; }
+  .stocking ul { columns: 260px 3; column-gap: 32px; }
+  .stocking li { break-inside: avoid; border-bottom-color: rgba(246,243,236,.25); }
+  .stocking .status { border-color: var(--snow); }
+  .stocking .status.bought { background: #1d5a3c; border-color: #1d5a3c; }
+  .stocking .status.wrapped { background: var(--gold); border-color: var(--gold); }
+  .stocking .del { color: var(--snow); }
+  .stocking li.bought .label, .stocking li.wrapped .label { text-decoration-color: rgba(246,243,236,.55); }
+  .stocking .empty { color: var(--snow); }
+  .stocking form { max-width: 520px; }
+  .stocking form input { background: rgba(255,255,255,.92); }
+  .stocking form button { background: var(--pine); }
+
+  /* tabs */
+  .tabs { display: inline-flex; margin-top: 22px; padding: 4px; border-radius: 99px; background: rgba(0,0,0,.25); }
+  .tabs button {
+    font: 600 1rem Figtree, sans-serif; color: var(--snow); background: none; border: 0;
+    border-radius: 99px; padding: 8px 20px; cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] { background: var(--berry); }
+  body:not([data-view="list"]) .list-only,
+  body:not([data-view="ideas"]) .ideas-only,
+  body:not([data-view="stocking"]) .stocking-only,
+  body:not([data-view="dash"]) .dash-only { display: none !important; }
+
+  /* price pill on each idea */
+  .price-pill {
+    flex: none; font: 600 .82rem Figtree, sans-serif; color: var(--ink); background: rgba(255,255,255,.45);
+    border: 1px solid rgba(43,29,18,.25); border-radius: 99px; padding: 1px 8px; margin-top: 2px; cursor: pointer;
+  }
+  .price-pill.none { font-weight: 400; opacity: .6; }
+  .stocking .price-pill { color: var(--snow); background: rgba(255,255,255,.12); border-color: rgba(246,243,236,.35); }
+
+  /* dashboard */
+  #dashView { display: block; position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 8px 24px 80px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .tile { background: #fbf7ee; color: var(--ink); border-radius: 10px; padding: 14px 16px; box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+  .tile b { display: block; font: 800 2rem/1.1 Fraunces, Georgia, serif; }
+  .tile span { font-size: .9rem; opacity: .75; }
+  .panel { background: #fbf7ee; color: var(--ink); border-radius: 10px; padding: 18px 20px; box-shadow: 0 8px 20px rgba(0,0,0,.3); margin-bottom: 20px; }
+  .panel h2 { font-family: Caveat, cursive; font-size: 1.9rem; line-height: 1; margin: 0 0 4px; }
+  .panel > p { margin: 0 0 14px; font-size: .9rem; opacity: .75; }
+  .legend { display: flex; gap: 16px; font-size: .85rem; margin-bottom: 10px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .row { display: grid; grid-template-columns: 100px 1fr 70px; align-items: center; gap: 10px; padding: 4px 0; font-size: .92rem; }
+  .row:hover { background: rgba(43,29,18,.05); }
+  .row .who { font-weight: 600; }
+  .row .amt { text-align: right; font-variant-numeric: tabular-nums; }
+  .track { display: flex; gap: 2px; height: 14px; }
+  .track span { display: block; height: 100%; border-radius: 0; }
+  .track .got { background: #1d5a3c; border-radius: 0; }
+  .track .left { background: var(--kraft-dark); }
+  .track .stock, .stock-swatch { background: repeating-linear-gradient(-45deg, var(--berry) 0 3px, #d9606b 3px 5px); }
+  .track span:last-child { border-radius: 0 4px 4px 0; }
+  .dash-table { display: block; overflow-x: auto; }
+  .track .got:last-child { border-radius: 0 4px 4px 0; }
+  .row.empty-row .amt, .row.empty-row .who { opacity: .5; }
+  .dash-table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .dash-table th, .dash-table td { text-align: right; padding: 5px 6px; border-bottom: 1px solid rgba(43,29,18,.12); }
+  .dash-table th:first-child, .dash-table td:first-child { text-align: left; }
+  .dash-table tfoot td { font-weight: 700; border-bottom: 0; }
+  details summary { cursor: pointer; font-weight: 600; }
+  .stock-panel { border-top: 10px solid var(--berry); }
+  .stock-panel h2 { color: var(--berry); }
+  .stock-panel details { margin-top: 14px; }
+  .mini-stats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-bottom: 14px; }
+  .mini-stats b { display: block; font: 800 1.5rem/1.1 Fraunces, Georgia, serif; }
+  .mini-stats span { font-size: .85rem; opacity: .7; }
+  .dash-table tfoot tr:first-child td { font-weight: 400; border-top: 2px solid rgba(43,29,18,.2); }
+
+  /* stocking ideas: mini felt stockings with chips */
+  #stockingIdeas {
+    position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 8px 24px 80px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; align-items: start;
+  }
+  .mini { background: linear-gradient(180deg, #a51c2a, #861521); border-radius: 0 0 18px 18px; box-shadow: 0 10px 24px rgba(0,0,0,.35); padding: 0 16px 16px; }
+  .mini h2 {
+    margin: 0 -16px 12px; padding: 10px 16px; border-radius: 18px; background: var(--snow); color: var(--berry);
+    font-family: Caveat, cursive; font-weight: 700; font-size: 1.9rem; line-height: 1;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font: inherit; font-size: .9rem; color: var(--snow); background: rgba(255,255,255,.1);
+    border: 1px solid rgba(246,243,236,.4); border-radius: 99px; padding: 5px 12px; cursor: pointer; text-align: left;
+  }
+  .chip:hover { background: rgba(255,255,255,.2); }
+  .gets { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; color: var(--snow); margin: 0 0 12px; cursor: pointer; }
+  .gets input { width: 18px; height: 18px; accent-color: var(--gold); margin: 0; }
+  .mini.off { filter: saturate(.25) brightness(.8); }
+  .mini.off .chips { opacity: .7; }
+  .mini h2 small { font: 400 .85rem Figtree, sans-serif; color: var(--ink); opacity: .65; margin-left: 6px; }
+  .chip.on { background: var(--snow); color: #1d5a3c; border-color: var(--snow); cursor: default; font-weight: 600; }
+
+  /* gift ideas: airmail letters to Santa */
+  #ideasView {
+    position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 8px 24px 80px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 28px; align-items: start;
+  }
+  .letter {
+    color: var(--ink); background: #fbf7ee; padding: 22px 22px 14px;
+    border: 9px solid; border-image: repeating-linear-gradient(-45deg, var(--berry) 0 12px, #fbf7ee 12px 18px, #1d5a3c 18px 30px, #fbf7ee 30px 36px) 9;
+    box-shadow: 0 10px 24px rgba(0,0,0,.35);
+  }
+  .letter h2 { font-family: Caveat, cursive; font-weight: 700; font-size: 2.1rem; line-height: 1; margin: 0; }
+  .letter .about { font-size: .88rem; opacity: .65; margin: 6px 0 4px; }
+  .letter .decided { font-size: .88rem; color: #1d5a3c; font-weight: 600; margin: 6px 0 4px; }
+  .letter ul { margin-top: 6px; }
+  .letter li { display: block; padding: 12px 0; border-bottom: 1px solid rgba(43,29,18,.12); }
+  .letter li:last-child { border-bottom: 0; }
+  .letter h3 { font: 600 1.02rem/1.35 Figtree, sans-serif; margin: 0 0 3px; }
+  .letter li p { margin: 0 0 8px; font-size: .92rem; line-height: 1.5; opacity: .85; }
+  .sugg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: .88rem; }
+  .sugg-actions .price { opacity: .65; }
+  .sugg-actions a { color: #1d5a3c; font-weight: 600; }
+  .add-sugg {
+    margin-left: auto; font: inherit; font-weight: 600; color: var(--snow); background: var(--berry);
+    border: 0; border-radius: 6px; padding: 5px 12px; cursor: pointer;
+  }
+  .added { margin-left: auto; color: #1d5a3c; font-weight: 600; }
+  .ideas-note { grid-column: 1 / -1; text-align: center; margin: 0; opacity: .8; font-size: .95rem; }
+
+  /* gift tags */
+  main {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 44px 28px; padding: 24px 24px 80px; max-width: 1280px; margin: 0 auto;
+  }
+  .tag {
+    position: relative; color: var(--ink);
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.025) 0 2px, transparent 2px 5px),
+      linear-gradient(160deg, #e2c69c, var(--kraft) 55%, #cfae7c);
+    padding: 44px 20px 18px;
+    clip-path: polygon(14% 0, 86% 0, 100% 9%, 100% 100%, 0 100%, 0 9%);
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,.35));
+    transform: rotate(var(--tilt, 0deg));
+  }
+  .tag-wrap { position: relative; }
+  .tag-wrap::before { /* twine */
+    content: ""; position: absolute; left: 50%; top: -30px; width: 2px; height: 46px;
+    background: var(--berry); transform: rotate(var(--tilt, 0deg)); z-index: 2;
+  }
+  .tag::before { /* hole punch */
+    content: ""; position: absolute; top: 12px; left: 50%; width: 14px; height: 14px; margin-left: -7px;
+    border-radius: 50%; background: var(--pine); box-shadow: inset 0 0 0 3px var(--kraft-dark);
+  }
+  .tag h2 { font-family: Caveat, cursive; font-weight: 700; font-size: 2.2rem; line-height: 1; margin: 0 0 4px; }
+  .tag h2 small { font-size: 1.2rem; font-weight: 500; opacity: .6; margin-right: 4px; }
+  .count { font-size: .85rem; opacity: .7; margin: 0 0 10px; }
+  .count.done { color: #1d5a3c; opacity: 1; font-weight: 600; }
+
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px dashed rgba(43,29,18,.25); }
+  .status {
+    flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 6px; cursor: pointer;
+    border: 2px solid var(--ink); background: transparent; display: grid; place-items: center;
+    font-size: 14px; line-height: 1; color: var(--snow); padding: 0;
+  }
+  .status.bought { background: #1d5a3c; border-color: #1d5a3c; }
+  .status.wrapped { background: var(--berry); border-color: var(--berry); }
+  .idea-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .idea-text .state { display: block; font-size: .78rem; opacity: .6; }
+  li.bought .label, li.wrapped .label { text-decoration: line-through; text-decoration-color: rgba(43,29,18,.45); }
+  .idea-text[contenteditable="true"] { outline: 2px solid var(--gold); background: rgba(255,255,255,.4); border-radius: 4px; padding: 0 4px; }
+  .del { flex: none; border: 0; background: none; font-size: 1.1rem; cursor: pointer; color: var(--ink); opacity: 0; padding: 0 2px; }
+  li:hover .del, .del:focus-visible { opacity: .55; }
+  @media (hover: none) { .del { opacity: .45; } }
+
+  .empty { font-family: Caveat, cursive; font-size: 1.3rem; opacity: .6; padding: 4px 0; }
+  form { display: flex; gap: 6px; margin-top: 12px; }
+  form input {
+    flex: 1; min-width: 0; font: inherit; color: var(--ink); background: rgba(255,255,255,.45);
+    border: 1px solid rgba(43,29,18,.3); border-radius: 6px; padding: 6px 10px;
+  }
+  form input::placeholder { color: rgba(43,29,18,.55); }
+  form button {
+    font: inherit; font-weight: 600; color: var(--snow); background: var(--berry);
+    border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer;
+  }
+  .hidden { display: none; }
+
+  /* view-only copy on GitHub Pages (publish.py): no editing, no planning tabs */
+  .snapshot-note { display: inline-block; margin: 10px 0 0; font-size: .85rem; padding: 3px 12px; border-radius: 99px; background: rgba(0,0,0,.25); }
+  body:not(.view-only) .snapshot-note,
+  body.view-only form, body.view-only .del,
+  body.view-only .tabs button[data-view="ideas"], body.view-only .tabs button[data-view="stocking"] { display: none !important; }
+  body.view-only .status, body.view-only .price-pill { pointer-events: none; }
+
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 5;
+    background: var(--snow); color: var(--pine); padding: 10px 16px; border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.4); display: none; gap: 12px; align-items: center;
+  }
+  .toast.show { display: flex; }
+  .toast button { font: inherit; font-weight: 600; background: none; border: 0; color: var(--berry); cursor: pointer; }
+
+  @media (max-width: 560px) {
+    .tabs { display: flex; flex-wrap: wrap; justify-content: center; border-radius: 18px; }
+    .tabs button { padding: 7px 12px; font-size: .92rem; white-space: nowrap; }
+    .row { grid-template-columns: 86px 1fr 58px; }
+    main { padding: 16px 16px 80px; gap: 40px; }
+    .tag { transform: none; }
+    .tag-wrap::before { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bulb { animation: none; } #snow { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="lights" aria-hidden="true"><svg id="lights"></svg></div>
+
+<header>
+  <h1>The Christmas List</h1>
+  <div class="countdown" id="countdown"></div>
+  <p class="snapshot-note" id="snapshotNote"></p>
+  <div class="tally">
+    <div class="bar" aria-hidden="true"><span class="w" id="barW"></span><span class="b" id="barB"></span></div>
+    <p id="tally"></p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-view="list" aria-selected="true">Our list</button>
+    <button role="tab" data-view="ideas" aria-selected="false">Gift ideas</button>
+    <button role="tab" data-view="stocking" aria-selected="false">Stocking ideas</button>
+    <button role="tab" data-view="dash" aria-selected="false">Dashboard</button>
+  </div>
+  <div class="filters list-only" role="group" aria-label="Show">
+    <button data-filter="all" aria-pressed="true">Everyone</button>
+    <button data-filter="noideas" aria-pressed="false">No ideas yet</button>
+    <button data-filter="tobuy" aria-pressed="false">Still to buy</button>
+  </div>
+</header>
+
+<div class="stocking-wrap list-only"><section class="stocking" id="stockingBand" aria-label="Stocking stuffers"></section></div>
+<main id="tags" class="list-only"></main>
+<main id="ideasView" class="ideas-only"></main>
+<main id="stockingIdeas" class="stocking-only"></main>
+<main id="dashView" class="dash-only"></main>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">Undo</button></div>
+
+<script>window.SNAPSHOT = {"updated": "2026-11-30T17:46-05:00", "data": {"people": [{"id": "gloria", "name": "Gloria", "ideas": [{"id": "13b429a9b4", "text": "Birthstone necklace with each of her kids' stones", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:12:37", "price": 90.0}, {"id": "3b47944820", "text": "Glass water bottle with a crystal pod (amethyst or rose quartz)", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:12:38", "price": 45.0}, {"id": "577e055d76", "text": "\"Can't Help Falling in Love\" song plaque with her kids' photo", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:12:38", "price": 45.0}], "getsStocking": true}, {"id": "marty", "name": "Marty", "ideas": [{"id": "5cde8f0e38", "text": "Zero-gravity recliner for the garage, with a Dolphins blanket", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:12:40", "price": 150.0}, {"id": "587d6ad7bc", "text": "mini silly goose", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:25:58", "price": 20.0}], "getsStocking": true}, {"id": "max", "name": "Max", "ideas": [{"id": "323d8e234e", "text": "Marshall speaker", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:02:31", "price": 200.0}, {"id": "14c7b4ac76", "text": "Decorated golf balls", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:04:43", "price": 30.0}, {"id": "0851c11ced", "text": "Concert tickets for an artist he loves", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:12:45", "price": 150.0}, {"id": "bf6f1a5746", "text": "Wall frame for his best Pok\u00e9mon cards", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:12:47", "price": 50.0}, {"id": "239470b7da", "text": "Cordless car vacuum and detailing kit", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:12:52", "price": 80.0}], "getsStocking": true}, {"id": "charlie", "name": "Charlie", "ideas": [{"id": "cf8512f6bf", "text": "Decorated golf balls", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:04:46", "price": 30.0}, {"id": "a8d23333ab", "text": "Leather travel bag (dopp kit) engraved with his kids' handwriting", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:12:35", "price": 70.0}], "getsStocking": false}, {"id": "chelsea", "name": "Chelsea", "ideas": [{"id": "9a98938b34", "text": "$100 ulta/sephora", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:03:36", "price": 100.0}], "getsStocking": false}, {"id": "caia", "name": "Caia", "ideas": [{"id": "95c96661f8", "text": "Personalized dance bag with her first leotard and tutu", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:13:20", "price": 45.0}, {"id": "6ffadadd70", "text": "Folding tumbling mat for home", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:13:36", "price": 70.0}], "getsStocking": false}, {"id": "maquade", "name": "Maquade", "ideas": [{"id": "76d4e806ab", "text": "Cool football gloves", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:11:55", "price": 30.0}, {"id": "e5a975e46f", "text": "Youth football gloves with a design on the palms", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:13:42", "price": 30.0}], "getsStocking": false}, {"id": "matt", "name": "Matt", "ideas": [{"id": "bfa4c33be7", "text": "NFL jersey", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:02:45", "price": 130.0}, {"id": "6b639eafeb", "text": "Decorated golf balls", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:04:49", "price": 30.0}], "getsStocking": false}, {"id": "brandon", "name": "Brandon", "ideas": [{"id": "654dbd6451", "text": "PC related", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:11:17", "price": 300.0}, {"id": "527085dc4b", "text": "Group gift: one PC upgrade from the whole family", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:15:05", "price": 400.0}, {"id": "c80d72e1b3", "text": "Cologne sample set", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:15:08", "price": 50.0}, {"id": "7a519c0d69", "text": "Baseball bat bag with his number stitched on", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:15:25", "price": 60.0}], "getsStocking": false}, {"id": "jj", "name": "JJ", "ideas": [{"id": "18955ab288", "text": "Shenron LEGO set", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:15:28", "price": 100.0}, {"id": "b7b60a52f3", "text": "Display case or shelf with lights for his figures", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:16:15", "price": 50.0}], "getsStocking": false}, {"id": "morgan", "name": "Morgan", "ideas": [{"id": "ea2298fd38", "text": "Ring dish", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:08:09", "price": 20.0}, {"id": "fa6477c879", "text": "Digital photo frame the family can send pictures to", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:16:27", "price": 150.0}, {"id": "95bcfe7318", "text": "New-nurse shift kit: compression socks, insulated tumbler, cute badge reel", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:16:55", "price": 60.0}], "getsStocking": false}, {"id": "patricia", "name": "Patricia", "ideas": [{"id": "0f5ab3fd19", "text": "Scrabble family tree", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:03:05", "price": 50.0}, {"id": "4ede1200c0", "text": "Garden stones with each kid's name and birth flower", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:17:14", "price": 150.0}], "getsStocking": true}, {"id": "johnny", "name": "Johnny", "ideas": [{"id": "a0a14ba46e", "text": "Decorated golf balls", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:04:52", "price": 30.0}, {"id": "5edd779bcb", "text": "Sun-protection fishing shirt with his boat printed on it", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:21:02", "price": 50.0}, {"id": "5ae5a36e77", "text": "Wide-brim fishing hat with a neck flap", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:21:14", "price": 35.0}, {"id": "be02df20f9", "text": "Sun kit for the boat: neck gaiter, arm sleeves, sunscreen stick", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:21:15", "price": 35.0}], "getsStocking": false}, {"id": "silvana", "name": "Silvana", "ideas": [{"id": "dcdfce6ed2", "text": "Dog related", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:11:09", "price": 40.0}, {"id": "aa8be513d4", "text": "Anime-style portrait of her two dogs", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:18:14", "price": 50.0}, {"id": "b0c4aaf33b", "text": "Treat-tossing dog camera", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:18:25", "price": 120.0}], "getsStocking": false}, {"id": "tyler", "name": "Tyler", "ideas": [{"id": "409ebb47fd", "text": "Something car related", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:03:27", "price": 50.0}, {"id": "85ea9dfe1b", "text": "Waterless scent diffuser with a hotel-style scent oil", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T12:18:48", "price": 100.0}], "getsStocking": false}], "stocking": {"id": "stocking", "name": "Stocking stuffers", "ideas": [{"id": "9cfdda3371", "text": "scratch offs", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:20:30", "price": 20.0}, {"id": "caaa1bb7e0", "text": "nice chocolate", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:20:37", "price": 15.0}, {"id": "2232d018dd", "text": "chocolate turtles", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:20:44", "price": 10.0}, {"id": "1ccff3c048", "text": "305's", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:20:48", "price": 20.0}, {"id": "28afa82245", "text": "protein packs", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:20:57", "price": 20.0}, {"id": "30feec5a0c", "text": "random \"health\" stuff", "status": "idea", "link": "", "image": "", "notes": "", "added": "2026-11-01T11:21:03", "price": 25.0}]}}, "stockingIdeas": [{"person": "gloria", "ideas": [{"title": "Elvis socks", "price": 12}, {"title": "Pouch of tumbled crystals", "price": 12}, {"title": "Mini candle", "price": 10}, {"title": "Lip oil or gloss", "price": 10}, {"title": "Jade face roller", "price": 15}, {"title": "Mini tarot or oracle deck", "price": 15}, {"title": "Herbal tea sampler", "price": 12}, {"title": "Claw clips or scrunchies", "price": 10}]}, {"person": "marty", "ideas": [{"title": "Turtles chocolates", "price": 10}, {"title": "Dolphins beanie or socks", "price": 20}, {"title": "Heat wraps for his back", "price": 12}, {"title": "Scratch-off lottery tickets", "price": 20}, {"title": "Silly gag gift", "price": 10}, {"title": "His favorite candy", "price": 5}, {"title": "Grabber tool for reaching things", "price": 15}]}, {"person": "max", "ideas": [{"title": "Pok\u00e9mon booster packs", "price": 15}, {"title": "Golf balls", "price": 20}, {"title": "Car air fresheners", "price": 8}, {"title": "Microfiber detailing towels", "price": 12}, {"title": "Dolphins keychain", "price": 10}, {"title": "Movie theater gift card", "price": 25}, {"title": "Bottle opener for the new apartment", "price": 12}]}, {"person": "patricia", "ideas": [{"title": "Seed packets", "price": 10}, {"title": "Gardening gloves", "price": 15}, {"title": "Kitchen towels", "price": 15}, {"title": "Nice hand soap", "price": 12}, {"title": "Recipe cards", "price": 10}, {"title": "Mini candle", "price": 10}]}]};</script>
+<script>
+const STATES = ["idea", "bought", "wrapped"];
+const MARK = { idea: "", bought: "✓", wrapped: "🎀" };
+let data = { people: [] }, filter = "all", editing = false, lastDeleted = null;
+
+// The GitHub Pages copy has the list baked in by publish.py and is read-only.
+const SNAPSHOT = window.SNAPSHOT || null;
+if (SNAPSHOT) {
+  document.body.classList.add("view-only");
+  document.getElementById("snapshotNote").textContent = "View-only copy · last updated " +
+    new Date(SNAPSHOT.updated).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+async function api(op) {
+  if (SNAPSHOT) return toast("This is a view-only copy.");
+  const r = await fetch("/api/op", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(op) });
+  const out = await r.json();
+  if (!r.ok) { toast(out.error || "That didn't save. Check the server is running."); return; }
+  data = out; render();
+}
+async function refresh() {
+  if (SNAPSHOT) { data = SNAPSHOT.data; return render(); }
+  if (editing || document.activeElement?.tagName === "INPUT") return;
+  try { const r = await fetch("/api/data"); data = await r.json(); render(); }
+  catch { toast("Can't reach the list. Is server.py running?"); }
+}
+
+const money = n => "$" + Math.round(n).toLocaleString();
+const sum = ideas => ideas.reduce((t, i) => t + (i.price || 0), 0);
+const boughtSum = ideas => sum(ideas.filter(i => i.status !== "idea"));
+
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function render() {
+  const all = data.people.flatMap(p => p.ideas);
+  const bought = all.filter(i => i.status === "bought").length, wrapped = all.filter(i => i.status === "wrapped").length;
+  const pct = n => all.length ? (n / all.length * 100) + "%" : "0%";
+  document.getElementById("barW").style.width = pct(wrapped);
+  document.getElementById("barB").style.width = pct(bought);
+  const without = data.people.filter(p => !p.ideas.length).length;
+  document.getElementById("tally").textContent = all.length
+    ? `${all.length} ideas · ${bought} bought · ${wrapped} wrapped · about ${money(sum(all) + stockingPlan().total)} all in, with stockings · ${without} ${without === 1 ? "person has" : "people have"} no ideas yet`
+    : "No ideas yet. Add the first one to anyone's tag.";
+
+  const open = document.activeElement?.closest?.("form")?.dataset.person;
+  const ideaList = l => `<ul>${l.ideas.map(i => `
+          <li class="${i.status}" data-id="${i.id}">
+            <button class="status ${i.status}" title="Mark as ${STATES[(STATES.indexOf(i.status) + 1) % 3]}"
+              aria-label="${esc(i.text)}: ${i.status}. Click to change.">${MARK[i.status]}</button>
+            <div class="idea-text" title="Double-click to edit"><span class="label">${esc(i.text)}</span>${
+              i.status !== "idea" ? `<span class="state">${i.status}</span>` : ""}</div>
+            <button class="price-pill ${i.price == null ? "none" : ""}" title="Estimated price. Click to change."
+              aria-label="Estimated price for ${esc(i.text)}: ${i.price == null ? "none" : money(i.price)}. Click to change.">${
+              i.price == null ? "+ $" : money(i.price)}</button>
+            <button class="del" aria-label="Delete ${esc(i.text)}">×</button>
+          </li>`).join("")}</ul>`;
+  const addForm = (l, label) => `<form data-person="${l.id}">
+          <input name="text" placeholder="${label}" aria-label="${label}" autocomplete="off">
+          <button>Add</button>
+        </form>`;
+
+  const s = data.stocking;
+  if (s) {
+    const sDone = s.ideas.filter(i => i.status !== "idea").length;
+    document.getElementById("stockingBand").innerHTML = `
+      <div class="cuff"><h2>Stocking stuffers</h2><p>${
+        s.ideas.length ? `${sDone} of ${s.ideas.length} bought · about ${money(sum(s.ideas))}` : "Small things for anyone's stocking"}</p></div>
+      ${s.ideas.length ? ideaList(s) : `<p class="empty">Nothing in the stocking yet.</p>`}
+      ${addForm(s, "Add a stocking stuffer")}`;
+  }
+
+  const main = document.getElementById("tags");
+  main.innerHTML = data.people.map((p, n) => {
+    const done = p.ideas.filter(i => i.status !== "idea").length;
+    const hide = (filter === "noideas" && p.ideas.length) || (filter === "tobuy" && (!p.ideas.length || done === p.ideas.length));
+    const tilt = [-1.5, 1, -.5, 1.5, -1, .5][n % 6];
+    return `<section class="tag-wrap ${hide ? "hidden" : ""}" style="--tilt:${tilt}deg">
+      <div class="tag">
+        <h2><small>To:</small>${esc(p.name)}</h2>
+        <p class="count ${p.ideas.length && done === p.ideas.length ? "done" : ""}">${
+          p.ideas.length ? `${done} of ${p.ideas.length} bought · about ${money(sum(p.ideas))} for everything` : "No ideas yet"}</p>
+        ${ideaList(p)}
+        ${addForm(p, `Add an idea for ${esc(p.name)}`)}
+      </div>
+    </section>`;
+  }).join("");
+  if (open) document.querySelector(`form[data-person="${open}"] input`)?.focus();
+  renderIdeas();
+  renderStockingIdeas();
+  renderDash();
+}
+
+// Each person's stocking = every idea for them on the Stocking ideas tab, plus anything on the
+// Stocking stuffers list tagged "(Name)" that isn't already one of those ideas. Untagged items count once.
+function stockingPlan() {
+  const people = data.people, list = data.stocking?.ideas || [], per = {};
+  people.forEach(p => {
+    const ideas = p.getsStocking ? (stockingIdeas || []).find(x => x.person === p.id)?.ideas || [] : [];
+    per[p.name] = { n: ideas.length, planned: ideas.reduce((t, i) => t + (i.price || 0), 0), extra: 0,
+      titles: new Set(ideas.map(i => i.title.trim().toLowerCase())) };
+  });
+  let general = 0, generalN = 0;
+  list.forEach(i => {
+    const m = i.text.match(/^(.*)\(([^)]+)\)\s*$/);
+    const who = m && people.find(x => x.name.toLowerCase() === m[2].trim().toLowerCase());
+    if (!who) { general += i.price || 0; generalN++; return; }
+    const r = per[who.name];
+    if (!r.titles.has(m[1].trim().toLowerCase())) { r.extra += i.price || 0; r.n++; }
+  });
+  const perTotal = name => per[name].planned + per[name].extra;
+  const total = people.reduce((t, p) => t + perTotal(p.name), 0) + general;
+  const count = people.filter(p => p.getsStocking).length;
+  return { per, perTotal, general, generalN, total, count };
+}
+
+function renderDash() {
+  const people = data.people, stocking = data.stocking?.ideas || [];
+  const everything = [...people.flatMap(p => p.ideas), ...stocking];
+  const unpriced = everything.filter(i => i.price == null).length;
+  const gifts = people.flatMap(p => p.ideas);
+  const plan = stockingPlan();
+  const rows = people.map(p => {
+    const stock = plan.perTotal(p.name);
+    return { name: p.name, n: p.ideas.length, total: sum(p.ideas), got: boughtSum(p.ideas), stock, stockN: plan.per[p.name].n, allIn: sum(p.ideas) + stock,
+      hi: Math.max(0, ...p.ideas.map(i => i.price || 0)) };
+  });
+  const max = Math.max(1, ...rows.map(r => r.allIn));
+  const sMax = Math.max(1, plan.general, ...rows.map(r => r.stock));
+  const grand = sum(gifts) + plan.total;
+  const sorted = [...rows].sort((a, b) => b.allIn - a.allIn);
+  const noIdeas = people.filter(p => !p.ideas.length).map(p => p.name);
+
+  document.getElementById("dashView").innerHTML = `
+    <div class="tiles">
+      <div class="tile"><b>${money(grand)}</b><span>all in: ${money(sum(gifts))} in gift ideas + ${money(plan.total)} in stocking stuffers (${plan.count} stocking${plan.count === 1 ? "" : "s"})</span></div>
+      <div class="tile"><b>${money(boughtSum(everything))}</b><span>spent so far (bought or wrapped)</span></div>
+      <div class="tile"><b>${everything.filter(i => i.status !== "idea").length} of ${everything.length}</b><span>ideas bought</span></div>
+      <div class="tile"><b>${people.length - noIdeas.length} of ${people.length}</b><span>people with at least one idea${noIdeas.length ? ` (missing: ${esc(noIdeas.join(", "))})` : ""}</span></div>
+    </div>
+    <div class="panel">
+      <h2>All-in cost by person</h2>
+      <p>Each bar adds up every gift idea on that person's tag plus a full stocking (every idea for them on the Stocking ideas tab) if they get one. Right now ${plan.count} people get a stocking. It's the most you'd spend if you bought it all.${
+        plan.general ? ` The ${money(plan.general)} of untagged items on the Stocking stuffers list isn't in anyone's bar, but it is in the totals.` : ""}${
+        unpriced ? ` ${unpriced} idea${unpriced === 1 ? " has" : "s have"} no price yet and count as $0.` : ""}</p>
+      <div class="legend"><span><i style="background:#1d5a3c"></i>Gifts bought</span><span><i style="background:var(--kraft-dark)"></i>Gifts not bought yet</span><span><i class="stock-swatch"></i>Stocking stuffers</span></div>
+      ${sorted.map(r => {
+        const gotW = r.got / max * 100, leftW = (r.total - r.got) / max * 100, stockW = r.stock / max * 100;
+        return `<div class="row ${r.allIn ? "" : "empty-row"}" title="${esc(r.name)}: ${money(r.allIn)} all in. Gifts ${money(r.total)} (${r.n} idea${r.n === 1 ? "" : "s"}, ${money(r.got)} bought) + stocking ${money(r.stock)} (${r.stockN} items)">
+          <span class="who">${esc(r.name)}</span>
+          <span class="track">${r.got ? `<span class="got" style="width:${gotW}%"></span>` : ""}${r.total - r.got ? `<span class="left" style="width:${leftW}%"></span>` : ""}${
+            r.stock ? `<span class="stock" style="width:${stockW}%"></span>` : ""}</span>
+          <span class="amt">${money(r.allIn)}</span></div>`;
+      }).join("")}
+    </div>
+    <div class="panel stock-panel">
+      <h2>Stocking stuffers</h2>
+      <p>What it costs to fill each stocking with every idea for that person on the Stocking ideas tab, plus anything on the Stocking stuffers list tagged with their name. Untagged items on the list are counted once, as "General list." Choose who gets a stocking on the Stocking ideas tab.</p>
+      <div class="mini-stats">
+        <div><b>${money(plan.total)}</b><span>to fill ${plan.count} stocking${plan.count === 1 ? "" : "s"}, plus the general list</span></div>
+        <div><b>${money(plan.count ? (plan.total - plan.general) / plan.count : 0)}</b><span>average per stocking</span></div>
+        <div><b>${money(boughtSum(stocking))}</b><span>spent so far (from the list)</span></div>
+      </div>
+      ${[...rows].filter(r => r.stock).sort((a, b) => b.stock - a.stock).map(r => `<div class="row" title="${esc(r.name)}: ${money(r.stock)} for ${r.stockN} items">
+          <span class="who">${esc(r.name)}</span>
+          <span class="track">${r.stock ? `<span class="stock" style="width:${r.stock / sMax * 100}%"></span>` : ""}</span>
+          <span class="amt">${money(r.stock)}</span></div>`).join("")}
+      ${plan.generalN ? `<div class="row" title="General list: ${money(plan.general)} for ${plan.generalN} untagged items">
+          <span class="who">General list</span>
+          <span class="track"><span class="stock" style="width:${plan.general / sMax * 100}%;opacity:.55"></span></span>
+          <span class="amt">${money(plan.general)}</span></div>` : ""}
+      ${stocking.length ? `<details><summary>Show everything on the Stocking stuffers list</summary>
+        <table class="dash-table"><thead><tr><th>Item</th><th>Status</th><th>Price</th></tr></thead>
+        <tbody>${[...stocking].sort((a, b) => (b.price || 0) - (a.price || 0)).map(i => `<tr><td>${esc(i.text)}</td><td>${i.status}</td><td>${i.price == null ? "–" : money(i.price)}</td></tr>`).join("")}</tbody>
+        <tfoot><tr><td>Total</td><td></td><td>${money(sum(stocking))}</td></tr></tfoot></table></details>` : ""}
+    </div>
+    <div class="panel">
+      <details><summary>Show as a table</summary>
+        <table class="dash-table"><thead><tr><th>Person</th><th>Ideas</th><th>Gifts</th><th>Priciest idea</th><th>Bought</th><th>Stocking</th><th>All in</th></tr></thead>
+        <tbody>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.n}</td><td>${money(r.total)}</td><td>${r.hi ? money(r.hi) : "–"}</td><td>${money(r.got)}</td><td>${money(r.stock)}</td><td>${money(r.allIn)}</td></tr>`).join("")}</tbody>
+        <tfoot><tr><td>General stocking list</td><td>${stocking.length}</td><td>${money(sum(stocking))}</td><td>${stocking.length ? money(Math.max(...stocking.map(i => i.price || 0))) : "–"}</td><td>${money(boughtSum(stocking))}</td><td>${money(plan.general)}</td><td>${money(plan.general)}</td></tr>
+        <tr><td>Total</td><td>${everything.length}</td><td>${money(sum(gifts))}</td><td></td><td>${money(boughtSum(everything))}</td><td>${money(plan.total)}</td><td>${money(grand)}</td></tr></tfoot></table>
+      </details>
+    </div>`;
+}
+
+// stocking ideas tab: clicking a chip adds "Idea (Name)" to the shared stocking stuffers list
+let stockingIdeas = SNAPSHOT ? SNAPSHOT.stockingIdeas : null;
+if (!SNAPSHOT) fetch("/stocking-ideas.json").then(r => r.ok ? r.json() : []).then(s => { stockingIdeas = s; if (data.people.length) render(); })
+  .catch(() => { stockingIdeas = []; });
+
+function renderStockingIdeas() {
+  const el = document.getElementById("stockingIdeas");
+  if (!stockingIdeas || !data.people.length) return;
+  const inStocking = new Set((data.stocking?.ideas || []).map(i => i.text.trim().toLowerCase()));
+  const order = s => data.people.find(x => x.id === s.person)?.getsStocking ? 0 : 1;
+  el.innerHTML = `<p class="ideas-note">Only people marked "Gets a stocking" count toward the dashboard. Tap an idea to add it to the Stocking stuffers list on Our list.</p>` +
+    [...stockingIdeas].sort((a, b) => order(a) - order(b)).map(s => {
+      const p = data.people.find(x => x.id === s.person);
+      if (!p) return "";
+      const total = s.ideas.reduce((t, i) => t + (i.price || 0), 0);
+      return `<article class="mini ${p.getsStocking ? "" : "off"}"><h2>${esc(p.name)} <small>about ${money(total)} for all</small></h2>
+        <label class="gets"><input type="checkbox" data-gets="${p.id}" ${p.getsStocking ? "checked" : ""}> Gets a stocking</label>
+        <div class="chips">${s.ideas.map(({ title: t, price }) => {
+        const text = `${t} (${p.name})`, on = inStocking.has(text.toLowerCase()), cost = price ? ` · ${money(price)}` : "";
+        return on ? `<span class="chip on">✓ ${esc(t)}${cost}</span>`
+          : `<button class="chip" data-text="${esc(text)}" data-price="${price || ""}" aria-label="Add ${esc(t)} for ${esc(p.name)} to stocking stuffers">+ ${esc(t)}${cost}</button>`;
+      }).join("")}</div></article>`;
+    }).join("");
+}
+
+document.addEventListener("change", e => {
+  const box = e.target.closest("input[data-gets]"); if (!box) return;
+  api({ op: "person", person: box.dataset.gets, fields: { getsStocking: box.checked } });
+});
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button.chip"); if (!b) return;
+  b.disabled = true;
+  const price = parseFloat(b.dataset.price);
+  api({ op: "add", person: "stocking", text: b.dataset.text }).then(() => {
+    const added = data.stocking.ideas.at(-1);
+    if (!isNaN(price) && added?.text === b.dataset.text) api({ op: "update", idea: added.id, fields: { price } });
+  });
+});
+
+// gift ideas tab
+let suggestions = SNAPSHOT ? [] : null;
+if (!SNAPSHOT) fetch("/suggestions.json").then(r => r.ok ? r.json() : []).then(s => { suggestions = s; renderIdeas(); })
+  .catch(() => { suggestions = []; renderIdeas(); });
+
+function renderIdeas() {
+  const el = document.getElementById("ideasView");
+  if (!suggestions || !data.people.length) return;
+  if (!suggestions.length) { el.innerHTML = `<p class="ideas-note">No gift ideas found. Check that public/suggestions.json exists.</p>`; return; }
+  el.innerHTML = `<p class="ideas-note">Starting points, not shopping lists. Add one to someone's tag and it shows up on Our list.</p>` +
+    suggestions.map(s => {
+      const p = data.people.find(x => x.id === s.person);
+      if (!p) return "";
+      const onTag = t => p.ideas.some(i => i.text.trim().toLowerCase() === t.trim().toLowerCase());
+      return `<article class="letter">
+        <h2>For ${esc(p.name)}</h2>
+        ${s.decided ? `<p class="decided">Already decided</p>` : s.about ? `<p class="about">${esc(s.about)}</p>` : ""}
+        <ul>${s.ideas.map(i => `<li>
+          <h3>${esc(i.title)}</h3>
+          ${s.decided ? "" : `<p>${esc(i.why)}</p>`}
+          <div class="sugg-actions">
+            ${i.price ? `<span class="price">${esc(i.price)}</span>` : ""}
+            ${s.decided ? "" : `<a href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(i.search || i.title)}" target="_blank" rel="noopener">Search for it</a>`}
+            ${onTag(i.title) ? `<span class="added">✓ On ${esc(p.name)}'s tag</span>`
+              : `<button class="add-sugg" data-person="${p.id}" data-text="${esc(i.title)}">Add to ${esc(p.name)}'s tag</button>`}
+          </div></li>`).join("")}</ul>
+      </article>`;
+    }).join("");
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest(".add-sugg"); if (!b) return;
+  b.disabled = true;
+  api({ op: "add", person: b.dataset.person, text: b.dataset.text });
+});
+
+function setView(v) {
+  document.body.dataset.view = v;
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.view === v));
+  history.replaceState(null, "", v === "list" ? location.pathname : "#" + v);
+}
+document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.view); });
+setView((SNAPSHOT ? ["dash"] : ["ideas", "stocking", "dash"]).includes(location.hash.slice(1)) ? location.hash.slice(1) : "list");
+
+const allLists = () => [...data.people, ...(data.stocking ? [data.stocking] : [])];
+
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  const input = e.target.text, text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  api({ op: "add", person: e.target.dataset.person, text });
+});
+document.addEventListener("click", e => {
+  const li = e.target.closest("li[data-id]"); if (!li || SNAPSHOT) return;
+  const idea = allLists().flatMap(p => p.ideas).find(i => i.id === li.dataset.id);
+  if (e.target.closest(".price-pill")) {
+    const answer = prompt(`Estimated price for "${idea.text}" (leave blank to clear)`, idea.price ?? "");
+    if (answer === null) return;
+    const n = parseFloat(answer.replace(/[$,\s]/g, ""));
+    if (answer.trim() && (isNaN(n) || n < 0)) { toast("Enter a number, like 45 or $45."); return; }
+    api({ op: "update", idea: idea.id, fields: { price: answer.trim() ? n : null } });
+  } else if (e.target.closest(".status")) {
+    api({ op: "update", idea: idea.id, fields: { status: STATES[(STATES.indexOf(idea.status) + 1) % 3] } });
+  } else if (e.target.closest(".del")) {
+    const person = allLists().find(p => p.ideas.includes(idea));
+    lastDeleted = { person: person.id, idea };
+    api({ op: "delete", idea: idea.id });
+    toast(`Deleted "${idea.text}"`, true);
+  }
+});
+document.addEventListener("dblclick", e => {
+  const box = e.target.closest(".idea-text"); if (!box || SNAPSHOT) return;
+  const id = box.closest("li").dataset.id, label = box.querySelector(".label");
+  editing = true; box.contentEditable = "true"; box.querySelector(".state")?.remove(); box.focus();
+  getSelection().selectAllChildren(label);
+  const finish = save => {
+    editing = false; box.contentEditable = "false";
+    const text = box.textContent.trim();
+    if (save && text) api({ op: "update", idea: id, fields: { text } }); else render();
+  };
+  box.onkeydown = k => { if (k.key === "Enter") { k.preventDefault(); finish(true); } if (k.key === "Escape") finish(false); };
+  box.onblur = () => editing && finish(true);
+});
+
+document.querySelector(".filters").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  filter = b.dataset.filter;
+  document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+});
+
+let toastTimer;
+function toast(msg, canUndo = false) {
+  const t = document.getElementById("toast");
+  document.getElementById("toastMsg").textContent = msg;
+  document.getElementById("undo").style.display = canUndo ? "" : "none";
+  t.classList.add("show"); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 5000);
+}
+document.getElementById("undo").onclick = async () => {
+  if (!lastDeleted) return;
+  const { person, idea } = lastDeleted; lastDeleted = null;
+  document.getElementById("toast").classList.remove("show");
+  await api({ op: "add", person, text: idea.text });
+  const added = allLists().find(p => p.id === person).ideas.at(-1);
+  api({ op: "update", idea: added.id, fields: { status: idea.status, link: idea.link, image: idea.image, notes: idea.notes, price: idea.price ?? null } });
+};
+
+// countdown
+(function () {
+  const now = new Date(), y = now.getMonth() === 11 && now.getDate() > 25 ? now.getFullYear() + 1 : now.getFullYear();
+  const days = Math.round((new Date(y, 11, 25) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  document.getElementById("countdown").textContent =
+    days === 0 ? "It's Christmas!" : days === 1 ? "Christmas is tomorrow" : `${days} days until Christmas`;
+})();
+
+// string of lights
+function drawLights() {
+  const svg = document.getElementById("lights"), w = innerWidth, gap = 46, colors = ["#e8b64c", "#b3202f", "#3fa36b", "#5aa9e6", "#f6f3ec"];
+  let wire = `M0 8`, bulbs = "";
+  for (let x = 0, i = 0; x <= w + gap; x += gap, i++) {
+    wire += ` Q${x + gap / 2} 30 ${x + gap} 8`;
+    const bx = x + gap / 2, c = colors[i % colors.length];
+    bulbs += `<g class="bulb" style="animation-delay:${(i * 0.37) % 3.2}s">
+      <rect x="${bx - 3}" y="16" width="6" height="6" fill="#3a3a2c"/>
+      <ellipse cx="${bx}" cy="30" rx="6" ry="9" fill="${c}"/>
+      <ellipse cx="${bx}" cy="30" rx="14" ry="16" fill="${c}" opacity=".18"/></g>`;
+  }
+  svg.innerHTML = `<path d="${wire}" stroke="#2a3a2a" stroke-width="2" fill="none"/>${bulbs}`;
+}
+drawLights(); addEventListener("resize", drawLights);
+
+// snow
+(function () {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.getElementById("snow"), ctx = c.getContext("2d");
+  let flakes = [];
+  const size = () => { c.width = innerWidth; c.height = innerHeight;
+    flakes = Array.from({ length: Math.min(140, innerWidth / 9) }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 2.2 + .6, s: Math.random() * .6 + .25, d: Math.random() * 6 })); };
+  size(); addEventListener("resize", size);
+  (function tick(t) {
+    ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = "rgba(246,243,236,.75)";
+    for (const f of flakes) {
+      f.y += f.s; f.x += Math.sin(t / 2000 + f.d) * .3;
+      if (f.y > c.height) { f.y = -4; f.x = Math.random() * c.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  })(0);
+})();
+
+refresh();
+if (!SNAPSHOT) { setInterval(refresh, 10000); addEventListener("focus", refresh); }
+</script>
+</body>
+</html>
