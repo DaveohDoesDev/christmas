@@ -1,0 +1,6 @@
+data.json
+data.json.tmp
+__pycache__/
+.DS_Store
+public/suggestions.json
+public/stocking-ideas.json
